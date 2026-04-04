@@ -149,6 +149,9 @@ class GCodeConverter:
                 if g43_mode == "keep_z" and ('G43' in code or 'G44' in code) and letter == 'Z':
                     return m.group(0)
 
+                if letter == 'M' and val in (3, 3.0):
+                    return 'M' + space + val_str.replace('3', '4')
+
                 # Замена X и Z
                 if direction == "+X": 
                     if letter == 'X': return 'Z' + space + val_str
@@ -205,7 +208,7 @@ class GCodeConverter:
             # 3. Добавление кода плоскости в первую строку инициализации
             if 'G40' in new_code and 'G49' in new_code and 'G80' in new_code:
                 plane = 'G19' if 'X' in direction else 'G18'
-                new_code = new_code + ' ' + plane
+                new_code = plane + '\n' + new_code
                 
             converted_lines.append(new_code + comment)
             
